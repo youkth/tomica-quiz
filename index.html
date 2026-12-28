@@ -5,8 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#2d3561" />
-  <title>トミカ ブラスト 19 · Pastel Clay</title>
+  <meta name="theme-color" content="#141b3d" />
+  <title>トミカ ブラスト 19</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -19,15 +19,27 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
       background:
-        radial-gradient(circle at 22% 15%, rgba(255, 224, 178, 0.55), transparent 42%),
-        radial-gradient(circle at 82% 85%, rgba(196, 181, 253, 0.48), transparent 45%),
-        linear-gradient(165deg, #dce4ff 0%, #ede7ff 52%, #ffe8df 100%);
+        radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.42), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.35), transparent 48%),
+        linear-gradient(165deg, #0b1026 0%, #192456 52%, #2a1758 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 100dvh;
       touch-action: manipulation;
-      color: #2b2d42;
+      color: #fff;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -40%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.04) 0deg 10deg,
+        transparent 10deg 20deg
+      );
+      animation: bgSpin 36s linear infinite;
+      pointer-events: none;
     }
 
     .app {
@@ -36,91 +48,100 @@
       width: calc(100% - 24px);
       max-width: 440px;
       overflow: hidden;
-      background: linear-gradient(180deg, #fffdf9 0%, #f4effe 100%);
-      border: 3px solid #cbbef2;
-      box-shadow: 0 12px 0 #b6a6e6, 0 24px 48px rgba(76, 62, 128, 0.22), inset 0 2px 0 #ffffff;
-      border-radius: 32px;
+      background: linear-gradient(180deg, #1e2c63 0%, #131b3d 100%);
+      border: 4px solid #090d1f;
+      box-shadow: 0 10px 0 #090d1f, 0 24px 50px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.22);
+      border-radius: 30px;
       padding: 14px 12px 18px;
       text-align: center;
     }
 
     .intro-hero {
       position: relative;
-      border-radius: 26px;
+      border-radius: 24px;
       padding: 20px 14px 16px;
       background:
-        radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.9), rgba(224, 231, 255, 0.72) 60%, rgba(253, 230, 224, 0.85) 100%);
-      border: 2.5px solid #dfd6fa;
-      box-shadow: inset 0 3px 10px rgba(255, 255, 255, 0.9), 0 6px 16px rgba(124, 108, 173, 0.14);
+        radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.35), rgba(37, 99, 235, 0.25) 62%, rgba(15, 23, 42, 0.85) 100%);
+      border: 3px solid #38bdf8;
       overflow: hidden;
       margin-bottom: 12px;
+    }
+    .intro-rays {
+      position: absolute;
+      inset: -60%;
+      background: repeating-conic-gradient(
+        rgba(255, 230, 109, 0.14) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: bgSpin 18s linear infinite;
+      pointer-events: none;
     }
     .intro-tag {
       position: relative;
       display: inline-block;
-      background: #ff8fab;
-      border: 2.5px solid #fff;
-      box-shadow: 0 4px 0 #e57393;
+      background: #ff2e93;
+      border: 3px solid #090d1f;
+      box-shadow: 0 4px 0 #090d1f;
       color: #fff;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
       padding: 4px 12px;
       border-radius: 999px;
+      transform: rotate(-3deg);
     }
     .intro-title {
       position: relative;
       margin: 10px 0 6px;
-      font-size: 31px;
+      font-size: 32px;
       line-height: 1.05;
       font-weight: 900;
-      color: #4a3f7a;
-      text-shadow: 0 2px 0 #fff;
+      color: #ffe600;
+      text-shadow: 0 4px 0 #090d1f, 0 0 18px rgba(255, 230, 0, 0.45);
+      transform: skewY(-3deg);
     }
     .intro-cars {
       position: relative;
-      display: flex;
-      justify-content: center;
-      gap: 6px;
+      font-size: 46px;
+      letter-spacing: 4px;
       margin: 8px 0 4px;
-      animation: heroBob 1.8s ease-in-out infinite;
+      filter: drop-shadow(0 6px 0 rgba(9, 13, 31, 0.55));
+      animation: heroBob 1.5s ease-in-out infinite;
     }
-    .intro-cars svg { width: 58px; height: 42px; filter: drop-shadow(0 6px 6px rgba(90, 74, 138, 0.22)); }
-
     .sound-banner {
       position: relative;
       margin-top: 8px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: #fff4cc;
-      border: 2px solid #f4c95d;
-      color: #6b4e16;
+      background: rgba(9, 13, 31, 0.72);
+      border: 2px solid #ffe600;
+      color: #ffe600;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
     }
     .sound-banner.unlocked {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #34d399;
+      color: #a7f3d0;
     }
 
     .progress-track {
       height: 14px;
-      background: #e9e2fb;
+      background: #090d1f;
       border-radius: 999px;
       padding: 2px;
       margin: 10px 0 14px;
-      box-shadow: inset 0 2px 4px rgba(95, 78, 148, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.16);
     }
     .progress-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #93c5fd, #fde68a, #f9a8d4);
+      background: linear-gradient(90deg, #00e5ff, #ffe600, #ff2e93);
       transition: width 0.35s ease;
     }
 
@@ -134,11 +155,11 @@
     }
     .hud-left { display: flex; gap: 4px; align-items: center; min-width: 0; }
     .toy-pill {
-      border: 2px solid #d5cbf5;
-      box-shadow: 0 3px 0 #bfb3e8;
-      background: #ffffff;
-      color: #4a3f7a;
-      border-radius: 13px;
+      border: 3px solid #090d1f;
+      box-shadow: 0 3px 0 #090d1f;
+      background: #2b3c7d;
+      color: #e0f2fe;
+      border-radius: 12px;
       padding: 5px 7px;
       font-size: 11px;
       font-weight: 900;
@@ -146,26 +167,26 @@
       white-space: nowrap;
       line-height: 1.15;
     }
-    .toy-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #bfb3e8; }
-    .toy-pill.active { background: #ffe89e; border-color: #f3cc64; color: #5c4412; }
+    .toy-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #090d1f; }
+    .toy-pill.active { background: #ffe600; color: #090d1f; }
     .hud-right { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
     .progress-pill {
-      background: #bae6fd;
-      border: 2px solid #7dd3fc;
-      box-shadow: 0 3px 0 #7dd3fc;
-      color: #0c4a6e;
-      border-radius: 13px;
+      background: #0ea5e9;
+      border: 3px solid #090d1f;
+      box-shadow: 0 3px 0 #090d1f;
+      color: #fff;
+      border-radius: 12px;
       padding: 4px 7px;
       font-size: 11px;
       font-weight: 900;
       white-space: nowrap;
     }
     .combo-pill {
-      background: #fbcfe8;
-      border: 2px solid #f472b6;
-      box-shadow: 0 3px 0 #f472b6;
-      color: #831843;
-      border-radius: 13px;
+      background: #ff2e93;
+      border: 3px solid #090d1f;
+      box-shadow: 0 3px 0 #090d1f;
+      color: #fff;
+      border-radius: 12px;
       padding: 4px 7px;
       font-size: 11px;
       font-weight: 900;
@@ -176,11 +197,11 @@
     }
     .combo-pill.show { opacity: 1; transform: scale(1); }
     .stars {
-      background: #fef08a;
-      border: 2px solid #facc15;
-      box-shadow: 0 3px 0 #eab308;
-      color: #713f12;
-      border-radius: 13px;
+      background: #ffb703;
+      border: 3px solid #090d1f;
+      box-shadow: 0 3px 0 #090d1f;
+      color: #090d1f;
+      border-radius: 12px;
       padding: 4px 8px;
       font-size: 12px;
       font-weight: 900;
@@ -198,76 +219,94 @@
       margin: 0;
       font-size: 20px;
       font-weight: 900;
-      color: #433878;
+      color: #fff;
+      text-shadow: 0 3px 0 #090d1f;
     }
     .replay-btn {
-      border: 2px solid #93c5fd;
-      box-shadow: 0 3px 0 #60a5fa;
-      background: #e0f2fe;
-      color: #075985;
-      border-radius: 13px;
+      border: 3px solid #090d1f;
+      box-shadow: 0 3px 0 #090d1f;
+      background: #00e5ff;
+      color: #090d1f;
+      border-radius: 12px;
       padding: 4px 9px;
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
     }
-    .replay-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #60a5fa; }
+    .replay-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #090d1f; }
 
     .start-btn {
       width: 100%;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 900;
       letter-spacing: 0.04em;
-      padding: 15px 24px;
-      border: 3px solid #fff;
+      padding: 16px 24px;
+      border: 4px solid #090d1f;
       border-radius: 22px;
-      background: linear-gradient(180deg, #ffe58f 0%, #ffb36b 100%);
-      box-shadow: 0 6px 0 #df8e52;
-      color: #4a2d1b;
+      background: linear-gradient(180deg, #ffdd00 0%, #ff9900 100%);
+      box-shadow: 0 7px 0 #090d1f;
+      color: #090d1f;
       cursor: pointer;
     }
-    .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #df8e52; }
+    .start-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #090d1f; }
     .sub-btn {
       width: 100%;
       font-size: 15px;
       font-weight: 900;
       padding: 11px 16px;
-      border: 2.5px solid #fff;
+      border: 3px solid #090d1f;
       border-radius: 18px;
-      background: linear-gradient(180deg, #a5b4fc 0%, #818cf8 100%);
-      box-shadow: 0 5px 0 #6366f1;
+      background: #3b82f6;
+      box-shadow: 0 5px 0 #090d1f;
       color: #fff;
       cursor: pointer;
     }
-    .sub-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #6366f1; }
-    .sub-btn.muted { background: #cbd5e1; box-shadow: 0 5px 0 #94a3b8; color: #334155; }
+    .sub-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #090d1f; }
+    .sub-btn.muted { background: #475569; color: #e2e8f0; }
 
     .road-stage {
       position: relative;
       width: 100%;
-      height: 192px;
-      border-radius: 24px;
+      height: 182px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 54%, #334155 54%, #0f172a 100%);
       overflow: hidden;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 18px;
-      border: 3px solid #ffffff;
-      box-shadow: inset 0 4px 14px rgba(107, 92, 165, 0.16), 0 6px 14px rgba(96, 82, 148, 0.12);
+      padding-bottom: 16px;
+      border: 4px solid #090d1f;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
       contain: layout paint;
     }
     .road-stage.fever {
-      box-shadow: 0 0 0 3px #f9a8d4 inset, 0 0 18px rgba(244, 114, 182, 0.35);
+      background: linear-gradient(180deg, #9d174d 0%, #f59e0b 54%, #312e81 54%, #090d1f 100%);
+      box-shadow: 0 0 0 4px #ffe600 inset;
     }
-
-    #stage-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
+    .layer-clouds {
+      position: absolute; top: 12px; left: 0; width: 200%;
+      font-size: 24px; white-space: nowrap; letter-spacing: 84px; opacity: 0.92;
+      animation: scrollLeft 16s linear infinite; pointer-events: none; will-change: transform;
     }
+    .layer-city {
+      position: absolute; bottom: 76px; left: 0; width: 200%; height: 32px;
+      background: repeating-linear-gradient(90deg,
+        rgba(15, 23, 42, 0.55) 0 26px, transparent 26px 38px,
+        rgba(30, 41, 59, 0.65) 38px 72px, transparent 72px 92px);
+      animation: scrollLeft 7s linear infinite; pointer-events: none; will-change: transform;
+    }
+    .curb {
+      position: absolute; bottom: 50px; left: 0; width: 200%; height: 8px;
+      background: repeating-linear-gradient(90deg, #ffe600 0 24px, #ff2e93 24px 48px);
+      animation: scrollLeft 1.1s linear infinite; pointer-events: none; will-change: transform;
+    }
+    .road-line {
+      position: absolute; bottom: 26px; left: 0; width: 200%; height: 5px;
+      background: repeating-linear-gradient(90deg, #fff 0 30px, transparent 30px 60px);
+      animation: scrollLeft 0.68s linear infinite; pointer-events: none; will-change: transform;
+    }
+    .road-stage.celebrate .road-line,
+    .road-stage.celebrate .curb { animation-duration: 0.24s; }
 
     .speed-lines {
       position: absolute;
@@ -276,115 +315,108 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         180deg,
-        transparent 0 20px,
-        rgba(255, 255, 255, 0.35) 20px 22px,
-        transparent 22px 46px
+        transparent 0 18px,
+        rgba(255, 255, 255, 0.14) 18px 20px,
+        transparent 20px 44px
       );
       transition: opacity 0.2s ease;
       z-index: 2;
     }
     .road-stage.celebrate .speed-lines {
       opacity: 1;
-      animation: speedSweepLeft 0.25s linear infinite;
+      animation: speedSweepLeft 0.26s linear infinite;
     }
 
     .car-wrap {
-      position: relative;
-      z-index: 3;
-      width: 186px;
-      height: 122px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; z-index: 3; width: 156px; height: 118px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 26px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 72%);
       opacity: 1;
     }
-    .car-wrap::after {
-      content: "";
-      position: absolute;
-      bottom: 6px;
-      width: 124px;
-      height: 18px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(76, 61, 128, 0.34) 0%, rgba(76, 61, 128, 0) 72%);
-      z-index: -1;
-    }
-    .car-drive { animation: driveBounce 0.68s ease-in-out infinite; }
-    .car-sprite {
-      width: 170px;
-      height: 108px;
-      filter: drop-shadow(0 8px 8px rgba(72, 58, 120, 0.22));
+    .car-drive { animation: driveBounce 0.56s ease-in-out infinite; }
+    .car-emoji {
+      display: inline-block;
+      font-size: 92px; line-height: 1;
+      transform: scaleX(var(--flip, -1));
+      filter: drop-shadow(0 8px 0 rgba(9, 13, 31, 0.45));
     }
 
     #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
 
     .badge {
       min-height: 48px; margin-top: 8px;
-      font-size: 20px; font-weight: 900; color: #5b438f;
+      font-size: 20px; font-weight: 900; color: #ffe600;
+      text-shadow: 0 3px 0 #090d1f;
     }
-    .sub-lang { font-size: 12px; color: #6d648b; font-weight: 700; margin-top: 2px; }
+    .sub-lang { font-size: 12px; color: #cbd5e1; font-weight: 700; margin-top: 2px; text-shadow: none; }
 
     .choices { display: grid; gap: 8px; margin-top: 6px; }
     .choice-btn {
       padding: 11px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 5px 0 #c6b8f0;
+      border: 3px solid #090d1f;
+      box-shadow: 0 5px 0 #090d1f;
       border-radius: 20px;
-      background: linear-gradient(180deg, #ffffff 0%, #f1ecff 100%);
-      font-size: 19px; font-weight: 900; color: #3c3269; cursor: pointer;
+      background: linear-gradient(180deg, #f8fafc 0%, #dbeafe 100%);
+      font-size: 19px; font-weight: 900; color: #090d1f; cursor: pointer;
     }
-    .choice-btn .sub-lang { color: #6b618f; }
-    .choice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c6b8f0; }
+    .choice-btn .sub-lang { color: #334155; }
+    .choice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #090d1f; }
     .choice-btn.wrong {
-      background: linear-gradient(180deg, #fecdd3 0%, #fda4af 100%);
-      box-shadow: 0 5px 0 #fb7185;
-      color: #881337;
+      background: linear-gradient(180deg, #fda4af 0%, #f43f5e 100%);
+      color: #fff;
       animation: gentleWiggle 0.3s ease;
     }
+    .choice-btn.wrong .sub-lang { color: #ffe4e6; }
 
-    .trophy-hero { font-size: 82px; line-height: 1.1; margin: 4px 0; animation: trophyFloat 1.6s ease-in-out infinite; }
-    .trophy-rank { font-size: 23px; font-weight: 900; color: #5b438f; margin: 4px 0 12px; }
+    .trophy-hero { font-size: 86px; line-height: 1.1; margin: 4px 0; animation: trophyFloat 1.6s ease-in-out infinite; filter: drop-shadow(0 6px 0 #090d1f); }
+    .trophy-rank { font-size: 24px; font-weight: 900; color: #ffe600; text-shadow: 0 3px 0 #090d1f; margin: 4px 0 12px; }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .stat-box { background: #fff; border: 2.5px solid #dfd6fa; border-radius: 18px; padding: 10px 6px; }
-    .stat-val { font-size: 20px; font-weight: 900; color: #6366f1; }
-    .stat-lbl { font-size: 11px; color: #6d648b; font-weight: 700; margin-top: 2px; }
+    .stat-box { background: #0f172a; border: 3px solid #090d1f; border-radius: 18px; padding: 10px 6px; }
+    .stat-val { font-size: 20px; font-weight: 900; color: #38bdf8; }
+    .stat-lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
     .ending-actions { display: flex; flex-direction: column; gap: 9px; }
 
     .modal {
-      position: fixed; inset: 0; background: rgba(58, 46, 102, 0.45);
-      backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(9, 13, 31, 0.75);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20;
     }
     .modal-card {
       width: 100%; max-width: 420px; max-height: 82dvh; overflow-y: auto;
-      background: #fffdf9; color: #3c3269; border-radius: 26px; border: 3px solid #dfd6fa;
-      box-shadow: 0 10px 0 #bfb3e8; padding: 16px;
+      background: #131b3d; color: #fff; border-radius: 26px; border: 4px solid #090d1f;
+      box-shadow: 0 8px 0 #090d1f; padding: 16px;
     }
     .garage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .garage-item {
-      border: 2px solid #e2dbf8; border-radius: 16px; padding: 8px 4px;
-      background: #f5f2ff; font-size: 11px; font-weight: 800; cursor: pointer;
+      border: 3px solid #090d1f; border-radius: 16px; padding: 8px 4px;
+      background: #1e293b; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .garage-item.unlocked { border-color: #f4c95d; background: #fff9e3; }
-    .garage-item.locked { opacity: 0.45; filter: grayscale(0.85); }
+    .garage-item.unlocked { border-color: #ffe600; background: #1d4ed8; }
+    .garage-item.locked { opacity: 0.42; filter: grayscale(1); }
 
-    @keyframes heroBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    @keyframes trophyFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.05); } }
-    @keyframes speedSweepLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-24px); } }
-    @keyframes driveBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    @keyframes gentleWiggle { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-7px); } 70% { transform: translateX(7px); } }
+    @keyframes bgSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes heroBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes trophyFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.06); } }
+    @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes speedSweepLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-24px); }
+    }
+    @keyframes driveBounce { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(1.4deg); } }
+    @keyframes gentleWiggle { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-8px); } 70% { transform: translateX(8px); } }
     @keyframes sirenPulse {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-14px) scale(1.08); }
+      50% { transform: translateY(-16px) scale(1.1); filter: drop-shadow(0 0 14px rgba(255,23,68,0.85)); }
     }
     @keyframes heavyPulse {
       0%, 100% { transform: translate(0,0); }
-      25% { transform: translate(-6px,-6px) rotate(-2deg); }
-      75% { transform: translate(6px,2px) rotate(2deg); }
+      25% { transform: translate(-7px,-8px) rotate(-3deg); }
+      75% { transform: translate(7px,3px) rotate(3deg); }
     }
     @keyframes turboDash {
       0% { transform: translateX(0); opacity: 1; }
-      20% { transform: translateX(-14px) rotate(-2deg); opacity: 1; }
-      100% { transform: translateX(285px) scale(0.94); opacity: 0; }
+      20% { transform: translateX(-16px) rotate(-3deg); opacity: 1; }
+      100% { transform: translateX(280px) scale(0.92); opacity: 0; }
     }
     .anim-siren { animation: sirenPulse 0.28s ease-in-out 2; }
     .anim-heavy { animation: heavyPulse 0.22s ease-in-out 2; }
@@ -395,9 +427,10 @@
 <body>
   <div id="start-screen" class="app">
     <div class="intro-hero">
-      <div class="intro-tag">PASTEL CLAY ARENA · 19 VEHICLES</div>
+      <div class="intro-rays"></div>
+      <div class="intro-tag">BRAWL TOY ARENA · 19 VEHICLES</div>
       <h1 class="intro-title">TOMICA BLAST!</h1>
-      <div id="intro-cars" class="intro-cars"></div>
+      <div class="intro-cars">🚒🚓🚜🚄</div>
       <div class="sub-lang" id="start-garage-info">GARAGE 0 / 19 UNLOCKED</div>
       <button id="sound-banner" class="sound-banner" onclick="unlockSoundBanner()">🔊 TAP TO START BGM</button>
     </div>
@@ -432,8 +465,11 @@
     </div>
 
     <div id="road-stage" class="road-stage">
-      <canvas id="stage-canvas"></canvas>
+      <div class="layer-clouds">☁️ ⛅ ☁️ ⛅</div>
+      <div class="layer-city"></div>
       <div class="speed-lines"></div>
+      <div class="curb"></div>
+      <div class="road-line"></div>
       <div id="car-wrap" class="car-wrap car-drive"></div>
       <canvas id="fx-canvas"></canvas>
     </div>
@@ -459,7 +495,7 @@
   <div id="garage-modal" class="modal hidden" onclick="if(event.target===this)closeGarage()">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:17px; color:#5b438f;">🚗 GARAGE (19)</strong>
+        <strong style="font-size:17px; color:#ffe600;">🚗 GARAGE (19)</strong>
         <button class="toy-pill" onclick="closeGarage()">CLOSE</button>
       </div>
       <div id="garage-grid" class="garage-grid"></div>
@@ -467,199 +503,31 @@
   </div>
 
   <script>
+    // flip: -1 = 좌향 이모지를 우향으로 반전
     const cars = [
-      { id: 1, kind: "fire", body: "#ff7b7b", accent: "#ffe699", ja: "しょうぼうしゃ", kanji: "消防車", ko: "소방차", en: "Fire Truck", preAnim: "anim-siren", sfx: "fire" },
-      { id: 2, kind: "police", body: "#7ea8f8", accent: "#f8fafc", ja: "パトカー", kanji: "パトカー", ko: "경찰차", en: "Police Car", preAnim: "anim-siren", sfx: "police" },
-      { id: 3, kind: "ambulance", body: "#fffdf9", accent: "#ff8fab", ja: "きゅうきゅうしゃ", kanji: "救急車", ko: "구급차", en: "Ambulance", preAnim: "anim-siren", sfx: "ambulance" },
-      { id: 4, kind: "sports", body: "#ff85a1", accent: "#ffe699", ja: "スポーツカー", kanji: "スポーツカー", ko: "스포츠카", en: "Sports Car", preAnim: "", sfx: "engine" },
-      { id: 5, kind: "dump", body: "#f7c568", accent: "#b8c1ec", ja: "ダンプカー", kanji: "ダンプカー", ko: "덤프트럭", en: "Dump Truck", preAnim: "anim-heavy", sfx: "dump" },
-      { id: 6, kind: "excavator", body: "#ffd166", accent: "#8d99ae", ja: "ショベルカー", kanji: "ショベルカー", ko: "굴착기", en: "Excavator", preAnim: "anim-heavy", sfx: "dump" },
-      { id: 7, kind: "mixer", body: "#90e0ef", accent: "#f4f1de", ja: "ミキサーしゃ", kanji: "ミキサー車", ko: "믹서트럭", en: "Mixer Truck", preAnim: "anim-heavy", sfx: "dump" },
-      { id: 8, kind: "taxi", body: "#fde68a", accent: "#64748b", ja: "タクシー", kanji: "タクシー", ko: "택시", en: "Taxi", preAnim: "", sfx: "engine" },
-      { id: 9, kind: "bus", body: "#86efac", accent: "#ffffff", ja: "バス", kanji: "バス", ko: "버스", en: "Bus", preAnim: "", sfx: "engine" },
-      { id: 10, kind: "train", body: "#e2e8f0", accent: "#93c5fd", ja: "しんかんせん", kanji: "新幹線", ko: "신칸센", en: "Bullet Train", preAnim: "", sfx: "train" },
-      { id: 11, kind: "carrier", body: "#c4b5fd", accent: "#fbcfe8", ja: "キャリアカー", kanji: "キャリアカー", ko: "캐리어트럭", en: "Car Carrier", preAnim: "", sfx: "engine" },
-      { id: 12, kind: "ladder", body: "#fb7185", accent: "#cbd5e1", ja: "はしごしゃ", kanji: "はしご車", ko: "사다리차", en: "Ladder Truck", preAnim: "anim-siren", sfx: "fire" },
-      { id: 13, kind: "schoolbus", body: "#fde047", accent: "#fb923c", ja: "ようちえんバス", kanji: "幼稚園バス", ko: "스쿨버스", en: "School Bus", preAnim: "", sfx: "engine" },
-      { id: 14, kind: "loader", body: "#fdba74", accent: "#94a3b8", ja: "ホイールローダー", kanji: "ホイールローダー", ko: "휠로더", en: "Wheel Loader", preAnim: "anim-heavy", sfx: "dump" },
-      { id: 15, kind: "bike", body: "#f8fafc", accent: "#60a5fa", ja: "はくばい", kanji: "白バイ", ko: "순찰바이크", en: "Police Bike", preAnim: "", sfx: "police" },
-      { id: 16, kind: "heli", body: "#ff9ebb", accent: "#bae6fd", ja: "レスキューヘリ", kanji: "レスキューヘリ", ko: "구조헬기", en: "Rescue Heli", preAnim: "anim-siren", sfx: "heli" },
-      { id: 17, kind: "loco", body: "#a5b4fc", accent: "#fde68a", ja: "きかんしゃ", kanji: "機関車", ko: "기관차", en: "Locomotive", preAnim: "anim-heavy", sfx: "train" },
-      { id: 18, kind: "ferry", body: "#fffdf9", accent: "#7dd3fc", ja: "フェリー", kanji: "フェリー", ko: "훼리", en: "Ferry", preAnim: "", sfx: "ship" },
-      { id: 19, kind: "pickup", body: "#6ee7b7", accent: "#fef08a", ja: "ピックアップ", kanji: "ピックアップ", ko: "픽업트럭", en: "Pickup Truck", preAnim: "anim-heavy", sfx: "dump" }
+      { id: 1, icon: "🚒", flip: -1, ja: "しょうぼうしゃ", kanji: "消防車", ko: "소방차", en: "Fire Truck", preAnim: "anim-siren", sfx: "fire" },
+      { id: 2, icon: "🚓", flip: -1, ja: "パトカー", kanji: "パトカー", ko: "경찰차", en: "Police Car", preAnim: "anim-siren", sfx: "police" },
+      { id: 3, icon: "🚑", flip: -1, ja: "きゅうきゅうしゃ", kanji: "救急車", ko: "구급차", en: "Ambulance", preAnim: "anim-siren", sfx: "ambulance" },
+      { id: 4, icon: "🏎️", flip: -1, ja: "スポーツカー", kanji: "スポーツカー", ko: "스포츠카", en: "Sports Car", preAnim: "", sfx: "engine" },
+      { id: 5, icon: "🚚", flip: -1, ja: "ダンプカー", kanji: "ダンプカー", ko: "덤프트럭", en: "Dump Truck", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 6, icon: "🚜", flip: -1, ja: "ショベルカー", kanji: "ショベルカー", ko: "굴착기", en: "Excavator", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 7, icon: "🚛", flip: -1, ja: "ミキサーしゃ", kanji: "ミキサー車", ko: "믹서트럭", en: "Mixer Truck", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 8, icon: "🚕", flip: -1, ja: "タクシー", kanji: "タクシー", ko: "택시", en: "Taxi", preAnim: "", sfx: "engine" },
+      { id: 9, icon: "🚌", flip: -1, ja: "バス", kanji: "バス", ko: "버스", en: "Bus", preAnim: "", sfx: "engine" },
+      { id: 10, icon: "🚄", flip: -1, ja: "しんかんせん", kanji: "新幹線", ko: "신칸센", en: "Bullet Train", preAnim: "", sfx: "train" },
+      { id: 11, icon: "🚐", flip: -1, ja: "キャリアカー", kanji: "キャリアカー", ko: "캐리어트럭", en: "Car Carrier", preAnim: "", sfx: "engine" },
+      { id: 12, icon: "🚒", flip: -1, ja: "はしごしゃ", kanji: "はしご車", ko: "사다리차", en: "Ladder Truck", preAnim: "anim-siren", sfx: "fire" },
+      { id: 13, icon: "🚌", flip: -1, ja: "ようちえんバス", kanji: "幼稚園バス", ko: "스쿨버스", en: "School Bus", preAnim: "", sfx: "engine" },
+      { id: 14, icon: "🚜", flip: -1, ja: "ホイールローダー", kanji: "ホイールローダー", ko: "휠로더", en: "Wheel Loader", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 15, icon: "🏍️", flip: -1, ja: "はくばい", kanji: "白バイ", ko: "순찰바이크", en: "Police Bike", preAnim: "", sfx: "police" },
+      { id: 16, icon: "🚁", flip: -1, ja: "レスキューヘリ", kanji: "レスキューヘリ", ko: "구조헬기", en: "Rescue Heli", preAnim: "anim-siren", sfx: "heli" },
+      { id: 17, icon: "🚂", flip: -1, ja: "きかんしゃ", kanji: "機関車", ko: "기관차", en: "Locomotive", preAnim: "anim-heavy", sfx: "train" },
+      { id: 18, icon: "⛴️", flip: -1, ja: "フェリー", kanji: "フェリー", ko: "훼리", en: "Ferry", preAnim: "", sfx: "ship" },
+      { id: 19, icon: "🛻", flip: -1, ja: "ピックアップ", kanji: "ピックアップ", ko: "픽업트럭", en: "Pickup Truck", preAnim: "anim-heavy", sfx: "dump" }
     ];
     const ROUND_LENGTH = cars.length;
 
-    // 전부 오른쪽을 향하는 클레이 3D 스타일 SVG 생성기
-    function renderVehicleSVG(car, cls = "car-sprite") {
-      const wheel = (cx) => `
-        <g transform="translate(${cx},82)">
-          <circle r="15" fill="#475569" stroke="#fff" stroke-width="3"/>
-          <circle r="7" fill="#e2e8f0"/>
-        </g>`;
-      const cabin = (x, y, w, h, fill) =>
-        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="#fff" stroke-width="2.5"/>`;
-
-      let bodySvg = "";
-      switch (car.kind) {
-        case "sports":
-          bodySvg = `
-            <path d="M18 76 Q32 48 68 46 L124 46 Q150 48 162 68 L162 80 L18 80 Z" fill="${car.body}" stroke="#fff" stroke-width="3"/>
-            <path d="M62 50 L108 50 L122 64 L54 64 Z" fill="#bae6fd" opacity="0.9"/>
-            ${wheel(48)} ${wheel(134)}`;
-          break;
-        case "dump":
-          bodySvg = `
-            <path d="M22 30 L108 22 L116 64 L26 68 Z" fill="${car.accent}" stroke="#fff" stroke-width="3"/>
-            ${cabin(116, 42, 42, 36, car.body)}
-            <rect x="128" y="49" width="22" height="16" rx="5" fill="#e0f2fe"/>
-            ${wheel(52)} ${wheel(136)}`;
-          break;
-        case "excavator":
-        case "loader":
-          bodySvg = `
-            ${cabin(28, 38, 86, 40, car.body)}
-            <rect x="44" y="46" width="26" height="18" rx="6" fill="#e0f2fe"/>
-            <path d="M114 54 L148 38 L164 62 L144 76 L126 64 Z" fill="${car.accent}" stroke="#fff" stroke-width="2.5"/>
-            <rect x="20" y="70" width="106" height="22" rx="11" fill="#64748b" stroke="#fff" stroke-width="2.5"/>`;
-          break;
-        case "mixer":
-          bodySvg = `
-            <ellipse cx="74" cy="48" rx="52" ry="24" transform="rotate(-10 74 48)" fill="${car.body}" stroke="#fff" stroke-width="3"/>
-            ${cabin(118, 44, 40, 34, car.accent)}
-            <rect x="129" y="50" width="20" height="15" rx="5" fill="#e0f2fe"/>
-            ${wheel(52)} ${wheel(136)}`;
-          break;
-        case "train":
-          bodySvg = `
-            <path d="M16 44 Q16 32 32 32 L124 32 Q158 36 168 74 L16 78 Z" fill="${car.body}" stroke="#fff" stroke-width="3"/>
-            <rect x="26" y="44" width="94" height="14" rx="7" fill="${car.accent}"/>
-            <rect x="16" y="76" width="152" height="9" rx="4" fill="#94a3b8"/>`;
-          break;
-        case "loco":
-          bodySvg = `
-            <rect x="24" y="36" width="98" height="42" rx="14" fill="${car.body}" stroke="#fff" stroke-width="3"/>
-            ${cabin(114, 26, 44, 52, car.accent)}
-            <rect x="44" y="14" width="18" height="24" rx="6" fill="#64748b" stroke="#fff" stroke-width="2"/>
-            ${wheel(48)} ${wheel(92)} ${wheel(138)}`;
-          break;
-        case "heli":
-          bodySvg = `
-            <rect x="78" y="14" width="10" height="24" rx="4" fill="#64748b"/>
-            <rect x="24" y="12" width="122" height="7" rx="3.5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
-            <rect x="16" y="48" width="46" height="14" rx="7" fill="${car.accent}" stroke="#fff" stroke-width="2"/>
-            <ellipse cx="104" cy="56" rx="48" ry="24" fill="${car.body}" stroke="#fff" stroke-width="3"/>
-            <path d="M118 42 Q144 44 148 60 L118 60 Z" fill="#e0f2fe"/>
-            <path d="M62 84 L144 84" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>`;
-          break;
-        case "ferry":
-          bodySvg = `
-            <path d="M14 58 L170 58 L152 86 L34 86 Z" fill="${car.accent}" stroke="#fff" stroke-width="3"/>
-            <rect x="44" y="34" width="94" height="24" rx="10" fill="${car.body}" stroke="#fff" stroke-width="2.5"/>
-            <rect x="66" y="20" width="42" height="16" rx="6" fill="#fde68a" stroke="#fff" stroke-width="2"/>`;
-          break;
-        case "bike":
-          bodySvg = `
-            <path d="M54 58 L108 42 L138 56 L112 72 L64 72 Z" fill="${car.body}" stroke="#fff" stroke-width="3"/>
-            <rect x="92" y="26" width="22" height="8" rx="4" fill="${car.accent}"/>
-            ${wheel(46)} ${wheel(138)}`;
-          break;
-        default: {
-          const hasSiren = ["fire", "police", "ambulance", "ladder"].includes(car.kind);
-          const sirenColor = car.kind === "police" ? "#60a5fa" : "#fb7185";
-          bodySvg = `
-            ${cabin(22, 30, 138, 48, car.body)}
-            <rect x="34" y="40" width="38" height="18" rx="6" fill="#e0f2fe"/>
-            <rect x="80" y="40" width="38" height="18" rx="6" fill="#e0f2fe"/>
-            <rect x="126" y="42" width="24" height="16" rx="5" fill="#e0f2fe"/>
-            <rect x="22" y="62" width="138" height="8" fill="${car.accent}" opacity="0.9"/>
-            ${hasSiren ? `<rect x="78" y="18" width="28" height="13" rx="6" fill="${sirenColor}" stroke="#fff" stroke-width="2.5"/>` : ""}
-            ${wheel(50)} ${wheel(134)}`;
-        }
-      }
-
-      return `<svg class="${cls}" viewBox="0 0 186 106" xmlns="http://www.w3.org/2000/svg">${bodySvg}</svg>`;
-    }
-
-    // 파스텔 클레이 도로 배경 애니메이션 (스크롤 + 구름/언덕)
-    const stageCanvas = document.getElementById("stage-canvas");
-    const stageCtx = stageCanvas.getContext("2d");
-    let roadOffset = 0;
-    let celebrateBoost = false;
-
-    function drawStageLoop() {
-      const stage = document.getElementById("road-stage");
-      const rect = stage.getBoundingClientRect();
-      if (rect.width && rect.height) {
-        if (stageCanvas.width !== Math.round(rect.width * devicePixelRatio)) {
-          stageCanvas.width = Math.round(rect.width * devicePixelRatio);
-          stageCanvas.height = Math.round(rect.height * devicePixelRatio);
-        }
-        const w = rect.width;
-        const h = rect.height;
-        stageCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-
-        const sky = stageCtx.createLinearGradient(0, 0, 0, h * 0.62);
-        if (stage.classList.contains("fever")) {
-          sky.addColorStop(0, "#ffe4e6");
-          sky.addColorStop(1, "#fef3c7");
-        } else {
-          sky.addColorStop(0, "#dbeafe");
-          sky.addColorStop(1, "#f5f3ff");
-        }
-        stageCtx.fillStyle = sky;
-        stageCtx.fillRect(0, 0, w, h);
-
-        // 부드러운 구름
-        stageCtx.fillStyle = "rgba(255,255,255,0.88)";
-        for (let i = 0; i < 4; i++) {
-          const cx = ((i * 150 - roadOffset * 0.14) % (w + 140) + (w + 140)) % (w + 140) - 70;
-          const cy = 24 + (i % 2) * 18;
-          stageCtx.beginPath();
-          stageCtx.arc(cx, cy, 18, 0, Math.PI * 2);
-          stageCtx.arc(cx + 18, cy + 3, 14, 0, Math.PI * 2);
-          stageCtx.arc(cx - 16, cy + 4, 13, 0, Math.PI * 2);
-          stageCtx.fill();
-        }
-
-        // 라벤더 언덕
-        stageCtx.fillStyle = "#ddd6fe";
-        stageCtx.beginPath();
-        stageCtx.moveTo(0, h * 0.64);
-        stageCtx.quadraticCurveTo(w * 0.28, h * 0.44, w * 0.56, h * 0.62);
-        stageCtx.quadraticCurveTo(w * 0.82, h * 0.48, w, h * 0.64);
-        stageCtx.lineTo(w, h);
-        stageCtx.lineTo(0, h);
-        stageCtx.fill();
-
-        // 크림색 도로
-        const roadTop = h * 0.62;
-        stageCtx.fillStyle = "#fef3c7";
-        stageCtx.fillRect(0, roadTop, w, h - roadTop);
-        stageCtx.fillStyle = "#fde68a";
-        stageCtx.fillRect(0, roadTop, w, 7);
-
-        // 점선 차선
-        stageCtx.fillStyle = "#fffdf9";
-        const dashW = 34;
-        const gap = 30;
-        const span = dashW + gap;
-        const shift = roadOffset % span;
-        for (let x = -shift; x < w + span; x += span) {
-          stageCtx.fillRect(x, h * 0.8, dashW, 6);
-        }
-
-        roadOffset += celebrateBoost ? 7.5 : 2.3;
-      }
-      requestAnimationFrame(drawStageLoop);
-    }
-    requestAnimationFrame(drawStageLoop);
-
-    // 인트로 대표 차량 4대
-    document.getElementById("intro-cars").innerHTML =
-      [cars[0], cars[1], cars[5], cars[9]].map(c => renderVehicleSVG(c)).join("");
-
-    const STORAGE_KEY = "tomica_clay_unlocked_v1";
+    const STORAGE_KEY = "tomica_unlocked_v5";
     let unlocked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
     let deck = [], currentCar = null, locked = false;
     let questionIndex = 0, score = 0, combo = 0, maxCombo = 0, totalAttempts = 0;
@@ -668,11 +536,29 @@
     const particles = [];
     let rafId = null;
 
-    let bgmEnabled = true, bgmTimer = null, bgmStep = 0, nextNoteTime = 0;
+    let bgmEnabled = true;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let nextNoteTime = 0;
     const STEP_SEC = 0.21;
-    const DETECTIVE_MELODY = [440, 523.25, 659.25, 587.33, 523.25, 440, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 880, 659.25];
-    const DETECTIVE_BASS = [110, 0, 110, 164.81, 146.83, 0, 146.83, 220, 130.81, 0, 130.81, 196, 164.81, 0, 123.47, 164.81];
-    const DETECTIVE_PAD = [[440, 523.25, 659.25], [440, 587.33, 783.99], [523.25, 659.25, 783.99], [493.88, 659.25, 880]];
+    const DETECTIVE_MELODY = [
+      440.00, 523.25, 659.25, 587.33,
+      523.25, 440.00, 659.25, 783.99,
+      698.46, 659.25, 587.33, 523.25,
+      659.25, 783.99, 880.00, 659.25
+    ];
+    const DETECTIVE_BASS = [
+      110.00, 0, 110.00, 164.81,
+      146.83, 0, 146.83, 220.00,
+      130.81, 0, 130.81, 196.00,
+      164.81, 0, 123.47, 164.81
+    ];
+    const DETECTIVE_PAD = [
+      [440.00, 523.25, 659.25],
+      [440.00, 587.33, 783.99],
+      [523.25, 659.25, 783.99],
+      [493.88, 659.25, 880.00]
+    ];
 
     function updateGarageLabel() {
       const pct = Math.round((unlocked.size / cars.length) * 100);
@@ -693,10 +579,16 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return null;
         audioCtx = new Ctx();
-        masterGain = audioCtx.createGain(); masterGain.gain.value = 0.95; masterGain.connect(audioCtx.destination);
-        bgmGain = audioCtx.createGain(); bgmGain.gain.value = bgmEnabled ? 0.55 : 0; bgmGain.connect(masterGain);
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.95;
+        masterGain.connect(audioCtx.destination);
+        bgmGain = audioCtx.createGain();
+        bgmGain.gain.value = bgmEnabled ? 0.55 : 0;
+        bgmGain.connect(masterGain);
       }
-      if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} }
+      if (audioCtx.state === "suspended") {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
       return audioCtx;
     }
 
@@ -714,14 +606,22 @@
 
     function duckBgm(isDucking) {
       if (!audioCtx || !bgmGain) return;
-      bgmGain.gain.setTargetAtTime(!bgmEnabled ? 0 : (isDucking ? 0.14 : 0.55), audioCtx.currentTime, 0.06);
+      const now = audioCtx.currentTime;
+      const target = !bgmEnabled ? 0 : (isDucking ? 0.14 : 0.55);
+      bgmGain.gain.cancelScheduledValues(now);
+      bgmGain.gain.setTargetAtTime(target, now, 0.06);
     }
 
     function scheduleInstrument(freq, type, duration, volume, startTime, cutoff = 2200) {
       if (!audioCtx || !bgmGain || audioCtx.state !== "running" || freq <= 0) return;
-      const osc = audioCtx.createOscillator(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
-      filter.type = "lowpass"; filter.frequency.setValueAtTime(cutoff, startTime);
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(cutoff, startTime);
+      filter.Q.setValueAtTime(1.4, startTime);
       gain.gain.setValueAtTime(0.0001, startTime);
       gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), startTime + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
@@ -736,16 +636,23 @@
       while (nextNoteTime < horizon) {
         const i = bgmStep % DETECTIVE_MELODY.length;
         const bar = Math.floor(i / 4) % DETECTIVE_PAD.length;
-        scheduleInstrument(DETECTIVE_MELODY[i], "triangle", 0.22, 0.12, nextNoteTime, 3200);
-        if (DETECTIVE_BASS[i] > 0) scheduleInstrument(DETECTIVE_BASS[i], "sine", 0.25, 0.18, nextNoteTime, 900);
-        if (i % 4 === 0) DETECTIVE_PAD[bar].forEach(n => scheduleInstrument(n, "triangle", 0.72, 0.042, nextNoteTime, 1600));
-        nextNoteTime += STEP_SEC; bgmStep += 1;
+        const lead = DETECTIVE_MELODY[i];
+        scheduleInstrument(lead, "triangle", 0.22, 0.12, nextNoteTime, 3200);
+        scheduleInstrument(lead * 2, "sine", 0.11, 0.028, nextNoteTime, 4200);
+        const bass = DETECTIVE_BASS[i];
+        if (bass > 0) scheduleInstrument(bass, "sine", 0.25, 0.18, nextNoteTime, 900);
+        if (i % 4 === 0) {
+          DETECTIVE_PAD[bar].forEach(n => scheduleInstrument(n, "triangle", 0.72, 0.042, nextNoteTime, 1600));
+        }
+        nextNoteTime += STEP_SEC;
+        bgmStep += 1;
       }
     }
 
     async function startBgm() {
       if (!bgmEnabled) return;
-      const ctx = await ensureAudio(); if (!ctx) return;
+      const ctx = await ensureAudio();
+      if (!ctx) return;
       duckBgm(false);
       if (nextNoteTime <= ctx.currentTime) nextNoteTime = ctx.currentTime + 0.03;
       pumpBgmScheduler();
@@ -760,41 +667,91 @@
 
     function syncBgmButtons() {
       const introBtn = document.getElementById("bgm-btn");
-      if (introBtn) { introBtn.textContent = bgmEnabled ? "🎵 DETECTIVE BGM: ON" : "🔇 DETECTIVE BGM: OFF"; introBtn.classList.toggle("muted", !bgmEnabled); }
+      if (introBtn) {
+        introBtn.textContent = bgmEnabled ? "🎵 DETECTIVE BGM: ON" : "🔇 DETECTIVE BGM: OFF";
+        introBtn.classList.toggle("muted", !bgmEnabled);
+      }
       const gameBtn = document.getElementById("game-bgm-btn");
-      if (gameBtn) { gameBtn.textContent = bgmEnabled ? "🎵" : "🔇"; gameBtn.classList.toggle("active", bgmEnabled); }
+      if (gameBtn) {
+        gameBtn.textContent = bgmEnabled ? "🎵" : "🔇";
+        gameBtn.classList.toggle("active", bgmEnabled);
+      }
     }
 
-    async function toggleBgm() { bgmEnabled = !bgmEnabled; syncBgmButtons(); if (bgmEnabled) await startBgm(); else stopBgm(); }
+    async function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      syncBgmButtons();
+      if (bgmEnabled) await startBgm();
+      else stopBgm();
+    }
+
+    async function unlockAudioOnGesture() {
+      const ctx = await ensureAudio();
+      if (ctx && ctx.state === "running") {
+        markSoundUnlocked();
+        if (bgmEnabled && !bgmTimer) startBgm();
+      }
+    }
+    document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+    document.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
 
     function playTone(freq, type, startOffset, duration, volume, endFreq = null) {
       if (!audioCtx || !masterGain) return;
       const now = audioCtx.currentTime + startOffset;
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, now);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
       if (endFreq !== null) osc.frequency.linearRampToValueAtTime(endFreq, now + duration);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain); gain.connect(masterGain); osc.start(now); osc.stop(now + duration + 0.04);
+      osc.connect(gain); gain.connect(masterGain);
+      osc.start(now); osc.stop(now + duration + 0.04);
     }
 
     async function playSfx(type) {
-      const ctx = await ensureAudio(); if (!ctx || !masterGain) return;
+      const ctx = await ensureAudio();
+      if (!ctx || !masterGain) return;
       switch (type) {
-        case "fire": playTone(620, "triangle", 0, 0.24, 0.14, 980); playTone(980, "triangle", 0.24, 0.24, 0.14, 620); break;
-        case "police": for (let i = 0; i < 4; i++) playTone(i % 2 === 0 ? 880 : 660, "triangle", i * 0.12, 0.1, 0.13); break;
-        case "ambulance": playTone(987.77, "sine", 0, 0.15, 0.12); playTone(783.99, "sine", 0.15, 0.18, 0.12); break;
-        case "train": playTone(440, "triangle", 0, 0.14, 0.12); playTone(554.37, "triangle", 0.13, 0.24, 0.12); break;
-        case "heli": for (let i = 0; i < 4; i++) playTone(135 + (i % 2) * 18, "sine", i * 0.1, 0.08, 0.14); break;
-        case "ship": playTone(146.83, "triangle", 0, 0.38, 0.16, 138.59); break;
-        case "engine": playTone(120, "triangle", 0, 0.42, 0.16, 460); break;
-        default: playTone(185, "triangle", 0, 0.22, 0.18, 62); break;
+        case "fire":
+          playTone(620, "triangle", 0.00, 0.24, 0.14, 980);
+          playTone(980, "triangle", 0.24, 0.24, 0.14, 620);
+          break;
+        case "police":
+          for (let i = 0; i < 4; i++) {
+            playTone(i % 2 === 0 ? 880 : 660, "triangle", i * 0.12, 0.10, 0.13);
+          }
+          break;
+        case "ambulance":
+          playTone(987.77, "sine", 0.00, 0.15, 0.12);
+          playTone(783.99, "sine", 0.15, 0.18, 0.12);
+          playTone(740, "triangle", 0.34, 0.18, 0.10, 920);
+          break;
+        case "train":
+          playTone(440, "triangle", 0.00, 0.14, 0.12);
+          playTone(554.37, "triangle", 0.13, 0.24, 0.12);
+          break;
+        case "heli":
+          for (let i = 0; i < 4; i++) {
+            playTone(135 + (i % 2) * 18, "sine", i * 0.10, 0.08, 0.14);
+          }
+          break;
+        case "ship":
+          playTone(146.83, "triangle", 0.00, 0.38, 0.16, 138.59);
+          break;
+        case "engine":
+          playTone(120, "triangle", 0.00, 0.42, 0.16, 460);
+          break;
+        default:
+          playTone(185, "triangle", 0.00, 0.22, 0.18, 62);
+          break;
       }
     }
 
     async function playFanfare(isFever) {
-      const ctx = await ensureAudio(); if (!ctx || !masterGain) return;
+      const ctx = await ensureAudio();
+      if (!ctx || !masterGain) return;
       const notes = isFever ? [587.33, 783.99, 987.77, 1174.66] : [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) => playTone(freq, "triangle", i * 0.07, 0.24, 0.09));
     }
@@ -803,24 +760,33 @@
       const canvas = document.getElementById("fx-canvas");
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      canvas.width = rect.width * devicePixelRatio; canvas.height = rect.height * devicePixelRatio;
+      canvas.width = rect.width * devicePixelRatio;
+      canvas.height = rect.height * devicePixelRatio;
       const ctx = canvas.getContext("2d");
       ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-      const palette = ["#fda4af", "#fde68a", "#93c5fd", "#86efac", "#c4b5fd", "#ffffff"];
+      const palette = ["#ffe600", "#ff2e93", "#00e5ff", "#4ade80", "#a855f7", "#ffffff"];
       for (let b = 0; b < burstCount; b++) {
-        const cx = rect.width * (0.2 + Math.random() * 0.6), cy = rect.height * (0.18 + Math.random() * 0.32);
-        for (let i = 0; i < 18; i++) {
-          const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.2, speed = 1.6 + Math.random() * 3.1;
-          particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.1, size: 3 + Math.random() * 4, color: palette[Math.floor(Math.random() * palette.length)], alpha: 1, decay: 0.018 + Math.random() * 0.014 });
+        const cx = rect.width * (0.2 + Math.random() * 0.6);
+        const cy = rect.height * (0.18 + Math.random() * 0.32);
+        for (let i = 0; i < 20; i++) {
+          const angle = (Math.PI * 2 * i) / 20 + Math.random() * 0.2;
+          const speed = 1.8 + Math.random() * 3.4;
+          particles.push({
+            x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.2,
+            size: 3 + Math.random() * 4, color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 1, decay: 0.017 + Math.random() * 0.014
+          });
         }
       }
       if (rafId) cancelAnimationFrame(rafId);
       const step = () => {
         ctx.clearRect(0, 0, rect.width, rect.height);
         for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.alpha -= p.decay;
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.alpha -= p.decay;
           if (p.alpha <= 0) { particles.splice(i, 1); continue; }
-          ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -833,8 +799,10 @@
       return new Promise((resolve) => {
         if (!window.speechSynthesis || token !== speechToken) return resolve();
         duckBgm(true);
-        const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = lang === "ja-JP" ? 0.95 : 0.9;
-        u.onend = () => { duckBgm(false); resolve(); }; u.onerror = () => { duckBgm(false); resolve(); };
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang; u.rate = lang === "ja-JP" ? 0.95 : 0.9;
+        u.onend = () => { duckBgm(false); resolve(); };
+        u.onerror = () => { duckBgm(false); resolve(); };
         speechSynthesis.speak(u);
       });
     }
@@ -848,30 +816,36 @@
     function toggleLangMode() {
       allLangs = !allLangs;
       const btn = document.getElementById("lang-mode-btn");
-      btn.textContent = allLangs ? "🇯🇵🇰🇷🇺🇸" : "🇯🇵"; btn.classList.toggle("active", allLangs);
+      btn.textContent = allLangs ? "🇯🇵🇰🇷🇺🇸" : "🇯🇵";
+      btn.classList.toggle("active", allLangs);
     }
 
     function toggleKanji() {
       showKanji = !showKanji;
       const btn = document.getElementById("kanji-btn");
-      btn.textContent = showKanji ? "漢字" : "かな"; btn.classList.toggle("active", showKanji);
+      btn.textContent = showKanji ? "漢字" : "かな";
+      btn.classList.toggle("active", showKanji);
       renderQuestion(true);
     }
 
     function openGarage() {
-      const grid = document.getElementById("garage-grid"); grid.innerHTML = "";
+      const grid = document.getElementById("garage-grid");
+      grid.innerHTML = "";
       cars.forEach(car => {
         const isOpen = unlocked.has(car.id);
         const div = document.createElement("div");
         div.className = `garage-item ${isOpen ? "unlocked" : "locked"}`;
-        div.innerHTML = `${renderVehicleSVG(car, "car-sprite")}<div style="margin-top:4px;">${showKanji ? car.kanji : car.ja}</div>`;
-        div.querySelector("svg").style.width = "72px";
-        div.querySelector("svg").style.height = "44px";
+        div.innerHTML = `<div style="font-size:28px; transform:scaleX(${car.flip}); display:inline-block;">${car.icon}</div><div>${showKanji ? car.kanji : car.ja}</div>`;
         div.onclick = async () => {
-          playSfx(car.sfx); speechToken += 1; const token = speechToken;
+          playSfx(car.sfx);
+          speechToken += 1;
+          const token = speechToken;
           if (window.speechSynthesis) speechSynthesis.cancel();
           await speak(car.ja, "ja-JP", token);
-          if (allLangs) { await speak(car.ko, "ko-KR", token); await speak(car.en, "en-US", token); }
+          if (allLangs) {
+            await speak(car.ko, "ko-KR", token);
+            await speak(car.en, "en-US", token);
+          }
         };
         grid.appendChild(div);
       });
@@ -885,20 +859,22 @@
       const stage = document.getElementById("road-stage");
       const oldWrap = document.getElementById("car-wrap");
       const freshWrap = document.createElement("div");
-      freshWrap.id = "car-wrap"; freshWrap.className = "car-wrap car-drive";
-      freshWrap.innerHTML = renderVehicleSVG(car);
+      freshWrap.id = "car-wrap";
+      freshWrap.className = "car-wrap car-drive";
+      freshWrap.innerHTML = `<div class="car-emoji" style="--flip:${car.flip}">${car.icon}</div>`;
       oldWrap.replaceWith(freshWrap);
       stage.classList.remove("celebrate");
-      celebrateBoost = false;
     }
 
     async function startGame() {
       if (nextQuestionTimer) { clearTimeout(nextQuestionTimer); nextQuestionTimer = null; }
       if (dashChainTimer) { clearTimeout(dashChainTimer); dashChainTimer = null; }
       await startBgm();
-      speechToken += 1; const token = speechToken;
+      speechToken += 1;
+      const token = speechToken;
       if (window.speechSynthesis) speechSynthesis.cancel();
-      refillDeck(); questionIndex = 0; score = 0; combo = 0; maxCombo = 0; totalAttempts = 0;
+      refillDeck();
+      questionIndex = 0; score = 0; combo = 0; maxCombo = 0; totalAttempts = 0;
       document.getElementById("score").textContent = "⭐ 0";
       document.getElementById("combo-pill").classList.remove("show");
       document.getElementById("road-stage").classList.remove("fever");
@@ -912,7 +888,6 @@
     }
 
     function showEnding(token) {
-      celebrateBoost = false;
       document.getElementById("game-screen").classList.add("hidden");
       document.getElementById("ending-screen").classList.remove("hidden");
       const accuracy = totalAttempts > 0 ? Math.round((ROUND_LENGTH / totalAttempts) * 100) : 100;
@@ -924,24 +899,29 @@
       document.getElementById("stat-score").textContent = score;
       document.getElementById("stat-combo").textContent = maxCombo;
       document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
-      updateGarageLabel(); playFanfare(true);
+      updateGarageLabel();
+      playFanfare(true);
       speak(`ゴール！${rank}`, "ja-JP", token);
     }
 
     function renderQuestion(keepCurrent, speakPrompt = false) {
       if (!keepCurrent) {
         if (deck.length === 0) refillDeck();
-        currentCar = deck.pop(); locked = false; questionIndex += 1;
+        currentCar = deck.pop();
+        locked = false;
+        questionIndex += 1;
         document.getElementById("progress-pill").textContent = `${questionIndex}/${ROUND_LENGTH}`;
         document.getElementById("result-badge").innerHTML = "";
         resetCarWrap(currentCar);
       }
       const others = cars.filter(c => c.id !== currentCar.id).sort(() => Math.random() - 0.5).slice(0, 2);
       const options = [currentCar, ...others].sort(() => Math.random() - 0.5);
-      const box = document.getElementById("choices"); box.innerHTML = "";
+      const box = document.getElementById("choices");
+      box.innerHTML = "";
       options.forEach(opt => {
         const label = showKanji ? opt.kanji : opt.ja;
-        const btn = document.createElement("button"); btn.className = "choice-btn";
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
         btn.innerHTML = `${label}<div class="sub-lang">${opt.ko} · ${opt.en}</div>`;
         btn.onclick = () => checkAnswer(opt, btn);
         box.appendChild(btn);
@@ -956,24 +936,29 @@
         combo = 0;
         document.getElementById("combo-pill").classList.remove("show");
         document.getElementById("road-stage").classList.remove("fever");
-        btn.classList.add("wrong"); playSfx("dump");
+        btn.classList.add("wrong");
+        playSfx("dump");
         const token = speechToken;
         if (window.speechSynthesis) speechSynthesis.cancel();
         await speak("もういっかい！", "ja-JP", token);
         setTimeout(() => btn.classList.remove("wrong"), 350);
         return;
       }
-      locked = true; speechToken += 1; const token = speechToken;
-      combo += 1; maxCombo = Math.max(maxCombo, combo);
-      const isFever = combo >= 3; score += isFever ? 2 : 1;
+      locked = true;
+      speechToken += 1;
+      const token = speechToken;
+      combo += 1;
+      maxCombo = Math.max(maxCombo, combo);
+      const isFever = combo >= 3;
+      score += isFever ? 2 : 1;
       saveUnlocked(currentCar.id);
       document.getElementById("score").textContent = `⭐ ${score}`;
       const comboEl = document.getElementById("combo-pill");
       comboEl.textContent = isFever ? `🔥 x${combo}` : `🔥 ${combo}`;
       comboEl.classList.add("show");
       const stage = document.getElementById("road-stage");
-      stage.classList.add("celebrate"); stage.classList.toggle("fever", isFever);
-      celebrateBoost = true;
+      stage.classList.add("celebrate");
+      stage.classList.toggle("fever", isFever);
 
       const wrap = document.getElementById("car-wrap");
       wrap.classList.remove("car-drive", "anim-siren", "anim-heavy", "anim-dash");
@@ -981,14 +966,18 @@
 
       if (dashChainTimer) { clearTimeout(dashChainTimer); dashChainTimer = null; }
       if (currentCar.preAnim) {
-        void wrap.offsetWidth; wrap.classList.add(currentCar.preAnim);
+        void wrap.offsetWidth;
+        wrap.classList.add(currentCar.preAnim);
         const delay = currentCar.preAnim === "anim-siren" ? 560 : 440;
         dashChainTimer = setTimeout(() => {
           if (token !== speechToken) return;
-          wrap.classList.remove(currentCar.preAnim); void wrap.offsetWidth; wrap.classList.add("anim-dash");
+          wrap.classList.remove(currentCar.preAnim);
+          void wrap.offsetWidth;
+          wrap.classList.add("anim-dash");
         }, delay);
       } else {
-        void wrap.offsetWidth; wrap.classList.add("anim-dash");
+        void wrap.offsetWidth;
+        wrap.classList.add("anim-dash");
       }
 
       setTimeout(() => playFanfare(isFever), 220);
@@ -998,7 +987,10 @@
         `🎉 ${label}! ${isFever ? "⚡FEVER!" : ""}<div class="sub-lang">${currentCar.ko} / ${currentCar.en}</div>`;
       if (window.speechSynthesis) speechSynthesis.cancel();
       await speak(`せいかい！${currentCar.ja}`, "ja-JP", token);
-      if (allLangs && token === speechToken) { await speak(currentCar.ko, "ko-KR", token); await speak(currentCar.en, "en-US", token); }
+      if (allLangs && token === speechToken) {
+        await speak(currentCar.ko, "ko-KR", token);
+        await speak(currentCar.en, "en-US", token);
+      }
       if (token !== speechToken) return;
       if (nextQuestionTimer) clearTimeout(nextQuestionTimer);
       nextQuestionTimer = setTimeout(() => {
