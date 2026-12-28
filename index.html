@@ -50,7 +50,6 @@
       text-align: center;
     }
 
-    /* 인트로 화면 (브롤스타즈 스타일) */
     .intro-hero {
       position: relative;
       border-radius: 24px;
@@ -231,7 +230,6 @@
     .sub-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #090d1f; }
     .sub-btn.muted { background: #475569; color: #e2e8f0; }
 
-    /* 정방향 패럴랙스 도로 스테이지 */
     .road-stage {
       position: relative;
       height: 184px;
@@ -321,7 +319,6 @@
     }
     .choice-btn.wrong .sub-lang { color: #ffe4e6; }
 
-    /* 엔딩 트로피 화면 */
     .trophy-hero { font-size: 86px; line-height: 1.1; margin: 4px 0; animation: trophyFloat 1.6s ease-in-out infinite; filter: drop-shadow(0 6px 0 #090d1f); }
     .trophy-rank { font-size: 24px; font-weight: 900; color: #ffe600; text-shadow: 0 3px 0 #090d1f; margin: 4px 0 12px; }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -330,7 +327,6 @@
     .stat-lbl { font-size: 11px; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
     .ending-actions { display: flex; flex-direction: column; gap: 9px; }
 
-    /* 도감 모달 */
     .modal {
       position: fixed; inset: 0; background: rgba(9, 13, 31, 0.75);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20;
@@ -485,14 +481,16 @@
     let unlocked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
     let deck = [], currentCar = null, locked = false;
     let questionIndex = 0, score = 0, combo = 0, maxCombo = 0, totalAttempts = 0;
-    let allLangs = true, showKanji = false, audioCtx = null, speechToken = 0;
+    let allLangs = true, showKanji = false, audioCtx = null, masterGain = null, speechToken = 0;
     const particles = [];
     let rafId = null;
 
-    // 인트로 BGM (Web Audio 신스 루프)
+    // 인트로 BGM (Lookahead 스케줄러 + Master Gain)
     let introBgmEnabled = true;
     let introBgmTimer = null;
     let introStep = 0;
+    let nextNoteTime = 0;
+    const STEP_SEC = 0.22;
     const INTRO_MELODY = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 880.0];
     const INTRO_BASS   = [130.81, 130.81, 196.00, 196.00, 146.83, 146.83, 164.81, 196.00];
 
@@ -510,44 +508,65 @@
       updateGarageLabel();
     }
 
-    function ensureAudio() {
+    async function ensureAudio() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.9;
+        masterGain.connect(audioCtx.destination);
       }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioCtx.state === "suspended") {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      return audioCtx;
     }
 
-    function playTone(freq, type, duration, volume, delay = 0) {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime + delay;
+    function scheduleTone(freq, type, duration, volume, startTime) {
+      if (!audioCtx || !masterGain || audioCtx.state !== "running") return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+      gain.connect(masterGain);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.03);
     }
 
-    function startIntroBgm() {
-      if (!introBgmEnabled || introBgmTimer) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const tick = () => {
-        if (!introBgmEnabled || !audioCtx || audioCtx.state !== "running") return;
+    function pumpIntroScheduler() {
+      if (!introBgmEnabled || !audioCtx || audioCtx.state !== "running") return;
+      const horizon = audioCtx.currentTime + 0.35;
+      if (nextNoteTime < audioCtx.currentTime - 0.1) {
+        nextNoteTime = audioCtx.currentTime + 0.02;
+      }
+      while (nextNoteTime < horizon) {
         const i = introStep % INTRO_MELODY.length;
-        playTone(INTRO_BASS[i], "triangle", 0.18, 0.045);
-        playTone(INTRO_MELODY[i], "square", 0.11, 0.018);
-        if (i % 2 === 0) playTone(INTRO_MELODY[i] * 1.5, "sine", 0.08, 0.015, 0.06);
+        scheduleTone(INTRO_BASS[i], "triangle", 0.19, 0.12, nextNoteTime);
+        scheduleTone(INTRO_MELODY[i], "square", 0.12, 0.045, nextNoteTime);
+        if (i % 2 === 0) {
+          scheduleTone(INTRO_MELODY[i] * 1.5, "sine", 0.09, 0.04, nextNoteTime + 0.07);
+        }
+        nextNoteTime += STEP_SEC;
         introStep += 1;
-      };
-      tick();
-      introBgmTimer = setInterval(tick, 220);
+      }
+    }
+
+    async function startIntroBgm() {
+      if (!introBgmEnabled) return;
+      const ctx = await ensureAudio();
+      if (!ctx) return;
+      if (nextNoteTime <= ctx.currentTime) {
+        nextNoteTime = ctx.currentTime + 0.03;
+      }
+      pumpIntroScheduler();
+      if (!introBgmTimer) {
+        introBgmTimer = setInterval(pumpIntroScheduler, 90);
+      }
     }
 
     function stopIntroBgm() {
@@ -564,39 +583,40 @@
       btn.classList.toggle("muted", !introBgmEnabled);
     }
 
-    function toggleBgm() {
+    async function toggleBgm() {
       introBgmEnabled = !introBgmEnabled;
       syncBgmButton();
       if (introBgmEnabled) {
-        ensureAudio();
-        startIntroBgm();
+        await startIntroBgm();
       } else {
         stopIntroBgm();
       }
     }
 
-    document.addEventListener("pointerdown", () => {
+    // 첫 사용자 제스처마다 AudioContext를 깨우고 인트로 화면이면 BGM 시작
+    async function unlockAudioOnGesture() {
+      const ctx = await ensureAudio();
       const onStart = !document.getElementById("start-screen").classList.contains("hidden");
-      const onEnding = !document.getElementById("ending-screen").classList.contains("hidden");
-      if ((onStart || onEnding) && introBgmEnabled) {
-        ensureAudio();
+      if (ctx && ctx.state === "running" && onStart && introBgmEnabled && !introBgmTimer) {
         startIntroBgm();
       }
-    }, { once: true });
+    }
+    document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+    document.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
 
-    function playSfx(type) {
-      ensureAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain); gain.connect(audioCtx.destination);
+    async function playSfx(type) {
+      const ctx = await ensureAudio();
+      if (!ctx || !masterGain) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(masterGain);
       if (type === "siren") {
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(660, now);
         osc.frequency.linearRampToValueAtTime(980, now + 0.35);
         osc.frequency.linearRampToValueAtTime(660, now + 0.7);
-        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
         osc.start(now); osc.stop(now + 0.92);
       } else if (type === "police") {
@@ -604,39 +624,39 @@
         osc.frequency.setValueAtTime(880, now);
         osc.frequency.setValueAtTime(620, now + 0.16);
         osc.frequency.setValueAtTime(880, now + 0.32);
-        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
         osc.start(now); osc.stop(now + 0.72);
       } else if (type === "engine") {
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(110, now);
         osc.frequency.exponentialRampToValueAtTime(420, now + 0.65);
-        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.setValueAtTime(0.12, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
         osc.start(now); osc.stop(now + 0.88);
       } else {
         osc.type = "triangle";
         osc.frequency.setValueAtTime(180, now);
         osc.frequency.exponentialRampToValueAtTime(55, now + 0.45);
-        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
         osc.start(now); osc.stop(now + 0.6);
       }
     }
 
-    function playFanfare(isFever) {
-      ensureAudio();
-      if (!audioCtx) return;
+    async function playFanfare(isFever) {
+      const ctx = await ensureAudio();
+      if (!ctx || !masterGain) return;
       const notes = isFever ? [587.33, 783.99, 987.77, 1174.66] : [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) => {
-        const now = audioCtx.currentTime + i * 0.07;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const now = ctx.currentTime + i * 0.07;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(masterGain);
         osc.start(now); osc.stop(now + 0.26);
       });
     }
@@ -741,7 +761,7 @@
 
     async function startGame() {
       stopIntroBgm();
-      ensureAudio();
+      await ensureAudio();
       speechToken += 1;
       const token = speechToken;
       if (window.speechSynthesis) speechSynthesis.cancel();
@@ -775,7 +795,6 @@
 
       playFanfare(true);
       speak(`ゴール！${rank}`, "ja-JP", token);
-      startIntroBgm();
     }
 
     function renderQuestion(keepCurrent, speakPrompt = false) {
