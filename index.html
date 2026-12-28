@@ -69,6 +69,23 @@
       font-weight: 900;
       color: #1565c0;
     }
+    .question-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .replay-btn {
+      border: 2px solid #90caf9;
+      background: #e3f2fd;
+      color: #0d47a1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .start-btn {
       font-size: 25px;
       font-weight: 900;
@@ -83,7 +100,6 @@
     }
     .start-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
 
-    /* 도로 주행 스테이지 */
     .road-stage {
       position: relative;
       height: 178px;
@@ -125,9 +141,7 @@
       align-items: center;
       justify-content: center;
     }
-    .car-drive {
-      animation: driveBounce 0.65s ease-in-out infinite;
-    }
+    .car-drive { animation: driveBounce 0.65s ease-in-out infinite; }
     .car-img {
       max-width: 100%;
       max-height: 100%;
@@ -140,7 +154,6 @@
       filter: drop-shadow(0 6px 8px rgba(0,0,0,0.2));
     }
 
-    /* 폭죽 캔버스 */
     #fx-canvas {
       position: absolute;
       inset: 0;
@@ -237,7 +250,10 @@
       <div id="score" class="stars">⭐ 0</div>
     </div>
 
-    <p class="title" style="font-size:21px; margin-bottom:8px;">これは なんだろう？</p>
+    <div class="question-row">
+      <p class="title" style="font-size:21px; margin:0;">これは なんだろう？</p>
+      <button class="replay-btn" onclick="sayQuestion()" aria-label="もう一度聞く">🔊</button>
+    </div>
 
     <div id="road-stage" class="road-stage">
       <div class="cloud">☁️</div>
@@ -270,6 +286,7 @@
     ];
 
     let deck = [], currentCar = null, locked = false, score = 0, allLangs = true, showKanji = false, audioCtx = null;
+    let speechToken = 0;
     const particles = [];
     let rafId = null;
 
@@ -324,8 +341,7 @@
     function playFanfare() {
       ensureAudio();
       if (!audioCtx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
         const now = audioCtx.currentTime + i * 0.08;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -373,16 +389,11 @@
         ctx.clearRect(0, 0, rect.width, rect.height);
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.09;
-          p.alpha -= p.decay;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.alpha -= p.decay;
           if (p.alpha <= 0) { particles.splice(i, 1); continue; }
           ctx.globalAlpha = Math.max(0, p.alpha);
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
         if (particles.length > 0) rafId = requestAnimationFrame(step);
@@ -390,15 +401,22 @@
       step();
     }
 
-    function speak(text, lang) {
+    function speak(text, lang, token = speechToken) {
       return new Promise((resolve) => {
-        if (!window.speechSynthesis) return resolve();
+        if (!window.speechSynthesis || token !== speechToken) return resolve();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang;
         u.rate = lang === "ja-JP" ? 0.95 : 0.9;
-        u.onend = resolve; u.onerror = resolve;
+        u.onend = () => resolve();
+        u.onerror = () => resolve();
         speechSynthesis.speak(u);
       });
+    }
+
+    function sayQuestion() {
+      const token = speechToken;
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      speak("これは なんだろう？", "ja-JP", token);
     }
 
     function toggleLangMode() {
@@ -418,14 +436,17 @@
 
     function refillDeck() { deck = [...cars].sort(() => Math.random() - 0.5); }
 
-    function startGame() {
+    async function startGame() {
       ensureAudio();
+      speechToken += 1;
+      const token = speechToken;
       if (window.speechSynthesis) speechSynthesis.cancel();
-      speak("スタート！", "ja-JP");
       refillDeck();
       document.getElementById("start-screen").classList.add("hidden");
       document.getElementById("game-screen").classList.remove("hidden");
-      renderQuestion(false);
+      await speak("スタート！", "ja-JP", token);
+      if (token !== speechToken) return;
+      renderQuestion(false, true);
     }
 
     function renderCarVisual(car) {
@@ -436,13 +457,11 @@
       img.className = "car-img";
       img.src = car.image;
       img.alt = car.ja;
-      img.onerror = () => {
-        wrap.innerHTML = `<div class="car-emoji">${car.icon}</div>`;
-      };
+      img.onerror = () => { wrap.innerHTML = `<div class="car-emoji">${car.icon}</div>`; };
       wrap.appendChild(img);
     }
 
-    function renderQuestion(keepCurrent) {
+    function renderQuestion(keepCurrent, speakPrompt = false) {
       if (!keepCurrent) {
         if (deck.length === 0) refillDeck();
         currentCar = deck.pop();
@@ -464,6 +483,11 @@
         btn.onclick = () => checkAnswer(opt, btn);
         box.appendChild(btn);
       });
+
+      if (speakPrompt) {
+        const token = speechToken;
+        speak("これは なんだろう？", "ja-JP", token);
+      }
     }
 
     async function checkAnswer(selected, btn) {
@@ -471,12 +495,16 @@
       if (selected.id !== currentCar.id) {
         btn.classList.add("wrong");
         playSfx("dump");
+        const token = speechToken;
         if (window.speechSynthesis) speechSynthesis.cancel();
-        await speak("もういっかい！", "ja-JP");
+        await speak("もういっかい！", "ja-JP", token);
         setTimeout(() => btn.classList.remove("wrong"), 350);
         return;
       }
       locked = true;
+      speechToken += 1;
+      const token = speechToken;
+
       score += 1;
       const scoreEl = document.getElementById("score");
       scoreEl.textContent = `⭐ ${score}`;
@@ -497,12 +525,16 @@
         `🎉 ${label}!<div class="sub-lang">${currentCar.ko} / ${currentCar.en}</div>`;
 
       if (window.speechSynthesis) speechSynthesis.cancel();
-      await speak(`せいかい！${currentCar.ja}`, "ja-JP");
-      if (allLangs) {
-        await speak(currentCar.ko, "ko-KR");
-        await speak(currentCar.en, "en-US");
+      await speak(`せいかい！${currentCar.ja}`, "ja-JP", token);
+      if (allLangs && token === speechToken) {
+        await speak(currentCar.ko, "ko-KR", token);
+        await speak(currentCar.en, "en-US", token);
       }
-      setTimeout(() => renderQuestion(false), 600);
+      if (token !== speechToken) return;
+      setTimeout(() => {
+        if (token !== speechToken) return;
+        renderQuestion(false, true);
+      }, 600);
     }
   </script>
 </body>
