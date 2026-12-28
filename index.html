@@ -229,6 +229,7 @@
       cursor: pointer;
     }
     .sub-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #090d1f; }
+    .sub-btn.muted { background: #475569; color: #e2e8f0; }
 
     /* 정방향 패럴랙스 도로 스테이지 */
     .road-stage {
@@ -389,6 +390,7 @@
     </div>
     <div class="ending-actions">
       <button class="start-btn" onclick="startGame()">PLAY ▶</button>
+      <button id="bgm-btn" class="sub-btn" onclick="toggleBgm()">🎵 INTRO BGM: ON</button>
       <button class="sub-btn" onclick="openGarage()">🚗 GARAGE (24)</button>
     </div>
   </div>
@@ -487,6 +489,13 @@
     const particles = [];
     let rafId = null;
 
+    // 인트로 BGM (Web Audio 신스 루프)
+    let introBgmEnabled = true;
+    let introBgmTimer = null;
+    let introStep = 0;
+    const INTRO_MELODY = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 880.0];
+    const INTRO_BASS   = [130.81, 130.81, 196.00, 196.00, 146.83, 146.83, 164.81, 196.00];
+
     function updateGarageLabel() {
       const pct = Math.round((unlocked.size / cars.length) * 100);
       document.getElementById("start-garage-info").textContent = `GARAGE ${unlocked.size} / ${cars.length} UNLOCKED`;
@@ -508,6 +517,72 @@
       }
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     }
+
+    function playTone(freq, type, duration, volume, delay = 0) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function startIntroBgm() {
+      if (!introBgmEnabled || introBgmTimer) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const tick = () => {
+        if (!introBgmEnabled || !audioCtx || audioCtx.state !== "running") return;
+        const i = introStep % INTRO_MELODY.length;
+        playTone(INTRO_BASS[i], "triangle", 0.18, 0.045);
+        playTone(INTRO_MELODY[i], "square", 0.11, 0.018);
+        if (i % 2 === 0) playTone(INTRO_MELODY[i] * 1.5, "sine", 0.08, 0.015, 0.06);
+        introStep += 1;
+      };
+      tick();
+      introBgmTimer = setInterval(tick, 220);
+    }
+
+    function stopIntroBgm() {
+      if (introBgmTimer) {
+        clearInterval(introBgmTimer);
+        introBgmTimer = null;
+      }
+    }
+
+    function syncBgmButton() {
+      const btn = document.getElementById("bgm-btn");
+      if (!btn) return;
+      btn.textContent = introBgmEnabled ? "🎵 INTRO BGM: ON" : "🔇 INTRO BGM: OFF";
+      btn.classList.toggle("muted", !introBgmEnabled);
+    }
+
+    function toggleBgm() {
+      introBgmEnabled = !introBgmEnabled;
+      syncBgmButton();
+      if (introBgmEnabled) {
+        ensureAudio();
+        startIntroBgm();
+      } else {
+        stopIntroBgm();
+      }
+    }
+
+    document.addEventListener("pointerdown", () => {
+      const onStart = !document.getElementById("start-screen").classList.contains("hidden");
+      const onEnding = !document.getElementById("ending-screen").classList.contains("hidden");
+      if ((onStart || onEnding) && introBgmEnabled) {
+        ensureAudio();
+        startIntroBgm();
+      }
+    }, { once: true });
 
     function playSfx(type) {
       ensureAudio();
@@ -665,6 +740,7 @@
     function refillDeck() { deck = [...cars].sort(() => Math.random() - 0.5); }
 
     async function startGame() {
+      stopIntroBgm();
       ensureAudio();
       speechToken += 1;
       const token = speechToken;
@@ -699,6 +775,7 @@
 
       playFanfare(true);
       speak(`ゴール！${rank}`, "ja-JP", token);
+      startIntroBgm();
     }
 
     function renderQuestion(keepCurrent, speakPrompt = false) {
@@ -791,4 +868,3 @@
   </script>
 </body>
 </html>
-
