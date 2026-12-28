@@ -338,7 +338,7 @@
     .car-emoji {
       display: inline-block;
       font-size: 92px; line-height: 1;
-      transform: scaleX(var(--flip, 1));
+      transform: scaleX(var(--flip, -1));
       filter: drop-shadow(0 8px 0 rgba(9, 13, 31, 0.45));
     }
 
@@ -404,24 +404,23 @@
     }
     @keyframes driveBounce { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(1.4deg); } }
     @keyframes gentleWiggle { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-8px); } 70% { transform: translateX(8px); } }
-    @keyframes sirenBounce {
+    @keyframes sirenPulse {
       0%, 100% { transform: translateY(0) scale(1); }
-      25% { transform: translateY(-22px) scale(1.13); filter: drop-shadow(0 0 15px rgba(255,23,68,0.9)); }
-      75% { transform: translateY(-5px) scale(1.06); filter: drop-shadow(0 0 15px rgba(0,229,255,0.9)); }
+      50% { transform: translateY(-16px) scale(1.1); filter: drop-shadow(0 0 14px rgba(255,23,68,0.85)); }
+    }
+    @keyframes heavyPulse {
+      0%, 100% { transform: translate(0,0); }
+      25% { transform: translate(-7px,-8px) rotate(-3deg); }
+      75% { transform: translate(7px,3px) rotate(3deg); }
     }
     @keyframes turboDash {
       0% { transform: translateX(0); opacity: 1; }
-      22% { transform: translateX(-18px) rotate(-4deg); opacity: 1; }
-      100% { transform: translateX(270px) scale(0.9); opacity: 0; }
+      20% { transform: translateX(-16px) rotate(-3deg); opacity: 1; }
+      100% { transform: translateX(280px) scale(0.92); opacity: 0; }
     }
-    @keyframes heavyShake {
-      0%, 100% { transform: translate(0,0); }
-      25% { transform: translate(-9px,-11px) rotate(-5deg); }
-      60% { transform: translate(9px,4px) rotate(4deg); }
-    }
-    .anim-siren { animation: sirenBounce 0.42s ease-in-out 3; }
-    .anim-dash { animation: turboDash 1.05s ease-in forwards; }
-    .anim-heavy { animation: heavyShake 0.32s ease-in-out 4; }
+    .anim-siren { animation: sirenPulse 0.28s ease-in-out 2; }
+    .anim-heavy { animation: heavyPulse 0.22s ease-in-out 2; }
+    .anim-dash { animation: turboDash 0.65s ease-in forwards; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -504,37 +503,36 @@
   </div>
 
   <script>
+    // flip: -1 = 좌향 이모지를 우향으로 반전
     const cars = [
-      { id: 1, icon: "🚒", ja: "しょうぼうしゃ", kanji: "消防車", ko: "소방차", en: "Fire Truck", anim: "anim-siren", sfx: "fire" },
-      { id: 2, icon: "🚓", ja: "パトカー", kanji: "パトカー", ko: "경찰차", en: "Police Car", anim: "anim-siren", sfx: "police" },
-      { id: 3, icon: "🚑", ja: "きゅうきゅうしゃ", kanji: "救急車", ko: "구급차", en: "Ambulance", anim: "anim-siren", sfx: "ambulance" },
-      { id: 4, icon: "🏎️", ja: "スポーツカー", kanji: "スポーツカー", ko: "스포츠카", en: "Sports Car", anim: "anim-dash", sfx: "engine" },
-      { id: 5, icon: "🚚", ja: "ダンプカー", kanji: "ダンプカー", ko: "덤프트럭", en: "Dump Truck", anim: "anim-heavy", sfx: "dump" },
-      { id: 6, icon: "🚜", ja: "ショベルカー", kanji: "ショベルカー", ko: "굴착기", en: "Excavator", anim: "anim-heavy", sfx: "dump" },
-      { id: 7, icon: "🚛", ja: "ミキサーしゃ", kanji: "ミキサー車", ko: "믹서트럭", en: "Mixer Truck", anim: "anim-heavy", sfx: "dump" },
-      { id: 8, icon: "🚕", ja: "タクシー", kanji: "タクシー", ko: "택시", en: "Taxi", anim: "anim-dash", sfx: "engine" },
-      { id: 9, icon: "🚌", ja: "バス", kanji: "バス", ko: "버스", en: "Bus", anim: "anim-dash", sfx: "engine" },
-      { id: 10, icon: "🚄", ja: "しんかんせん", kanji: "新幹線", ko: "신칸센", en: "Bullet Train", anim: "anim-dash", sfx: "train" },
-      { id: 11, icon: "🚐", ja: "キャリアカー", kanji: "キャリアカー", ko: "캐리어트럭", en: "Car Carrier", anim: "anim-dash", sfx: "engine" },
-      { id: 12, icon: "🚒", ja: "はしごしゃ", kanji: "はしご車", ko: "사다리차", en: "Ladder Truck", anim: "anim-siren", sfx: "fire" },
-      { id: 13, icon: "🚌", ja: "ようちえんバス", kanji: "幼稚園バス", ko: "스쿨버스", en: "School Bus", anim: "anim-dash", sfx: "engine" },
-      { id: 14, icon: "🚜", ja: "ホイールローダー", kanji: "ホイールローダー", ko: "휠로더", en: "Wheel Loader", anim: "anim-heavy", sfx: "dump" },
-      { id: 15, icon: "🏍️", ja: "はくばい", kanji: "白バイ", ko: "순찰바이크", en: "Police Bike", anim: "anim-dash", sfx: "police" },
-      { id: 16, icon: "🚁", ja: "レスキューヘリ", kanji: "レスキューヘリ", ko: "구조헬기", en: "Rescue Heli", anim: "anim-siren", sfx: "heli" },
-      { id: 17, icon: "🚂", ja: "きかんしゃ", kanji: "機関車", ko: "기관차", en: "Locomotive", anim: "anim-heavy", sfx: "train" },
-      { id: 18, icon: "⛴️", ja: "フェリー", kanji: "フェリー", ko: "훼리", en: "Ferry", anim: "anim-dash", sfx: "ship" },
-      { id: 19, icon: "🛻", ja: "ピックアップ", kanji: "ピックアップ", ko: "픽업트럭", en: "Pickup Truck", anim: "anim-heavy", sfx: "dump" }
+      { id: 1, icon: "🚒", flip: -1, ja: "しょうぼうしゃ", kanji: "消防車", ko: "소방차", en: "Fire Truck", preAnim: "anim-siren", sfx: "fire" },
+      { id: 2, icon: "🚓", flip: -1, ja: "パトカー", kanji: "パトカー", ko: "경찰차", en: "Police Car", preAnim: "anim-siren", sfx: "police" },
+      { id: 3, icon: "🚑", flip: -1, ja: "きゅうきゅうしゃ", kanji: "救急車", ko: "구급차", en: "Ambulance", preAnim: "anim-siren", sfx: "ambulance" },
+      { id: 4, icon: "🏎️", flip: -1, ja: "スポーツカー", kanji: "スポーツカー", ko: "스포츠카", en: "Sports Car", preAnim: "", sfx: "engine" },
+      { id: 5, icon: "🚚", flip: -1, ja: "ダンプカー", kanji: "ダンプカー", ko: "덤프트럭", en: "Dump Truck", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 6, icon: "🚜", flip: -1, ja: "ショベルカー", kanji: "ショベルカー", ko: "굴착기", en: "Excavator", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 7, icon: "🚛", flip: -1, ja: "ミキサーしゃ", kanji: "ミキサー車", ko: "믹서트럭", en: "Mixer Truck", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 8, icon: "🚕", flip: -1, ja: "タクシー", kanji: "タクシー", ko: "택시", en: "Taxi", preAnim: "", sfx: "engine" },
+      { id: 9, icon: "🚌", flip: -1, ja: "バス", kanji: "バス", ko: "버스", en: "Bus", preAnim: "", sfx: "engine" },
+      { id: 10, icon: "🚄", flip: -1, ja: "しんかんせん", kanji: "新幹線", ko: "신칸센", en: "Bullet Train", preAnim: "", sfx: "train" },
+      { id: 11, icon: "🚐", flip: -1, ja: "キャリアカー", kanji: "キャリアカー", ko: "캐리어트럭", en: "Car Carrier", preAnim: "", sfx: "engine" },
+      { id: 12, icon: "🚒", flip: -1, ja: "はしごしゃ", kanji: "はしご車", ko: "사다리차", en: "Ladder Truck", preAnim: "anim-siren", sfx: "fire" },
+      { id: 13, icon: "🚌", flip: -1, ja: "ようちえんバス", kanji: "幼稚園バス", ko: "스쿨버스", en: "School Bus", preAnim: "", sfx: "engine" },
+      { id: 14, icon: "🚜", flip: -1, ja: "ホイールローダー", kanji: "ホイールローダー", ko: "휠로더", en: "Wheel Loader", preAnim: "anim-heavy", sfx: "dump" },
+      { id: 15, icon: "🏍️", flip: -1, ja: "はくばい", kanji: "白バイ", ko: "순찰바이크", en: "Police Bike", preAnim: "", sfx: "police" },
+      { id: 16, icon: "🚁", flip: -1, ja: "レスキューヘリ", kanji: "レスキューヘリ", ko: "구조헬기", en: "Rescue Heli", preAnim: "anim-siren", sfx: "heli" },
+      { id: 17, icon: "🚂", flip: -1, ja: "きかんしゃ", kanji: "機関車", ko: "기관차", en: "Locomotive", preAnim: "anim-heavy", sfx: "train" },
+      { id: 18, icon: "⛴️", flip: -1, ja: "フェリー", kanji: "フェリー", ko: "훼리", en: "Ferry", preAnim: "", sfx: "ship" },
+      { id: 19, icon: "🛻", flip: -1, ja: "ピックアップ", kanji: "ピックアップ", ko: "픽업트럭", en: "Pickup Truck", preAnim: "anim-heavy", sfx: "dump" }
     ];
-    const FLIP_IDS = new Set([]);
-    cars.forEach(c => { c.flip = FLIP_IDS.has(c.id) ? -1 : 1; });
     const ROUND_LENGTH = cars.length;
 
-    const STORAGE_KEY = "tomica_unlocked_v3";
+    const STORAGE_KEY = "tomica_unlocked_v5";
     let unlocked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
     let deck = [], currentCar = null, locked = false;
     let questionIndex = 0, score = 0, combo = 0, maxCombo = 0, totalAttempts = 0;
     let allLangs = true, showKanji = false, audioCtx = null, masterGain = null, bgmGain = null, speechToken = 0;
-    let nextQuestionTimer = null;
+    let nextQuestionTimer = null, dashChainTimer = null;
     const particles = [];
     let rafId = null;
 
@@ -717,41 +715,36 @@
       if (!ctx || !masterGain) return;
       switch (type) {
         case "fire":
-          playTone(620, "triangle", 0.00, 0.28, 0.14, 980);
-          playTone(980, "triangle", 0.28, 0.28, 0.14, 620);
-          playTone(620, "triangle", 0.56, 0.28, 0.14, 980);
+          playTone(620, "triangle", 0.00, 0.24, 0.14, 980);
+          playTone(980, "triangle", 0.24, 0.24, 0.14, 620);
           break;
         case "police":
           for (let i = 0; i < 4; i++) {
-            playTone(i % 2 === 0 ? 880 : 660, "triangle", i * 0.15, 0.13, 0.13);
+            playTone(i % 2 === 0 ? 880 : 660, "triangle", i * 0.12, 0.10, 0.13);
           }
           break;
         case "ambulance":
-          playTone(987.77, "sine", 0.00, 0.16, 0.12);
-          playTone(783.99, "sine", 0.16, 0.20, 0.12);
-          playTone(740, "triangle", 0.38, 0.22, 0.10, 920);
-          playTone(920, "triangle", 0.60, 0.22, 0.10, 740);
+          playTone(987.77, "sine", 0.00, 0.15, 0.12);
+          playTone(783.99, "sine", 0.15, 0.18, 0.12);
+          playTone(740, "triangle", 0.34, 0.18, 0.10, 920);
           break;
         case "train":
-          playTone(440, "triangle", 0.00, 0.16, 0.12);
-          playTone(554.37, "triangle", 0.14, 0.28, 0.12);
-          playTone(150, "sine", 0.46, 0.08, 0.10);
-          playTone(170, "sine", 0.60, 0.08, 0.10);
+          playTone(440, "triangle", 0.00, 0.14, 0.12);
+          playTone(554.37, "triangle", 0.13, 0.24, 0.12);
           break;
         case "heli":
-          for (let i = 0; i < 6; i++) {
-            playTone(135 + (i % 2) * 18, "sine", i * 0.11, 0.09, 0.14);
+          for (let i = 0; i < 4; i++) {
+            playTone(135 + (i % 2) * 18, "sine", i * 0.10, 0.08, 0.14);
           }
           break;
         case "ship":
-          playTone(146.83, "triangle", 0.00, 0.45, 0.16, 138.59);
-          playTone(220.00, "sine", 0.04, 0.42, 0.08);
+          playTone(146.83, "triangle", 0.00, 0.38, 0.16, 138.59);
           break;
         case "engine":
-          playTone(120, "triangle", 0.00, 0.55, 0.16, 460);
+          playTone(120, "triangle", 0.00, 0.42, 0.16, 460);
           break;
         default:
-          playTone(185, "triangle", 0.00, 0.26, 0.18, 62);
+          playTone(185, "triangle", 0.00, 0.22, 0.18, 62);
           break;
       }
     }
@@ -875,6 +868,7 @@
 
     async function startGame() {
       if (nextQuestionTimer) { clearTimeout(nextQuestionTimer); nextQuestionTimer = null; }
+      if (dashChainTimer) { clearTimeout(dashChainTimer); dashChainTimer = null; }
       await startBgm();
       speechToken += 1;
       const token = speechToken;
@@ -965,10 +959,27 @@
       const stage = document.getElementById("road-stage");
       stage.classList.add("celebrate");
       stage.classList.toggle("fever", isFever);
+
       const wrap = document.getElementById("car-wrap");
-      wrap.classList.remove("car-drive");
-      wrap.classList.add(currentCar.anim);
+      wrap.classList.remove("car-drive", "anim-siren", "anim-heavy", "anim-dash");
       playSfx(currentCar.sfx);
+
+      if (dashChainTimer) { clearTimeout(dashChainTimer); dashChainTimer = null; }
+      if (currentCar.preAnim) {
+        void wrap.offsetWidth;
+        wrap.classList.add(currentCar.preAnim);
+        const delay = currentCar.preAnim === "anim-siren" ? 560 : 440;
+        dashChainTimer = setTimeout(() => {
+          if (token !== speechToken) return;
+          wrap.classList.remove(currentCar.preAnim);
+          void wrap.offsetWidth;
+          wrap.classList.add("anim-dash");
+        }, delay);
+      } else {
+        void wrap.offsetWidth;
+        wrap.classList.add("anim-dash");
+      }
+
       setTimeout(() => playFanfare(isFever), 220);
       triggerFireworks(isFever ? 5 : 3);
       const label = showKanji ? currentCar.kanji : currentCar.ja;
