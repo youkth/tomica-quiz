@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>トミカ クイズ</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: #f0f7ff; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 100dvh; overflow: hidden; touch-action: manipulation;
+    }
+    .card {
+      width: 92%; max-width: 420px; background: #fff; border-radius: 24px;
+      padding: 24px 20px; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+    .start-btn {
+      font-size: 24px; font-weight: bold; padding: 18px 36px; border: none;
+      border-radius: 16px; background: #ff5722; color: #fff; cursor: pointer;
+    }
+    .stage {
+      height: 150px; display: flex; align-items: center; justify-content: center;
+      font-size: 96px; margin: 12px 0; position: relative;
+    }
+    .sub-lang { font-size: 14px; color: #666; margin-top: 4px; }
+    .question-title { font-size: 24px; font-weight: bold; color: #222; margin: 0; }
+    .choices { display: grid; gap: 12px; margin-top: 18px; }
+    .choice-btn {
+      padding: 16px; border: 2px solid #dce6f2; border-radius: 16px; background: #f8fbff;
+      font-size: 22px; font-weight: bold; color: #1a2a3a; cursor: pointer;
+    }
+    .choice-btn:active { transform: scale(0.97); }
+    .badge {
+      font-size: 20px; font-weight: bold; color: #e65100; min-height: 54px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    /* 차량별 정답 액션 */
+    @keyframes sirenBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-20px) scale(1.1); filter: drop-shadow(0 0 16px red); }
+      75% { transform: translateY(0) scale(1.05); filter: drop-shadow(0 0 16px blue); }
+    }
+    @keyframes turboDash {
+      0% { transform: translateX(0); }
+      30% { transform: translateX(-20px) rotate(-5deg); }
+      100% { transform: translateX(180px) scale(0.8); opacity: 0; }
+    }
+    .anim-siren { animation: sirenBounce 0.45s ease-in-out 3; }
+    .anim-dash { animation: turboDash 1.1s ease-in forwards; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="start-screen" class="card">
+    <div style="font-size:72px; margin-bottom:12px;">🚗🚒🚓</div>
+    <h1 style="margin:0 0 16px;">トミカ クイズ</h1>
+    <button class="start-btn" onclick="startGame()">はじめる ▶</button>
+    <p class="sub-lang">시작하기 / Start</p>
+  </div>
+
+  <div id="game-screen" class="card hidden">
+    <p class="question-title">これは なんだろう？</p>
+    <div id="stage" class="stage"></div>
+    <div id="result-badge" class="badge"></div>
+    <div id="choices" class="choices"></div>
+  </div>
+
+  <script>
+    const cars = [
+      { id: 1, icon: "🚒", ja: "しょうぼうしゃ", ko: "소방차", en: "Fire Truck", anim: "anim-siren" },
+      { id: 2, icon: "🚓", ja: "パトカー", ko: "경찰차", en: "Police Car", anim: "anim-siren" },
+      { id: 3, icon: "🚑", ja: "きゅうきゅうしゃ", ko: "구급차", en: "Ambulance", anim: "anim-siren" },
+      { id: 4, icon: "🏎️", ja: "スポーツカー", ko: "스포츠카", en: "Sports Car", anim: "anim-dash" }
+    ];
+
+    let idx = 0, locked = false;
+
+    function speak(text, lang) {
+      return new Promise((resolve) => {
+        if (!window.speechSynthesis) return resolve();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = lang === "ja-JP" ? 0.95 : 0.9;
+        u.onend = resolve;
+        u.onerror = resolve;
+        speechSynthesis.speak(u);
+      });
+    }
+
+    function startGame() {
+      // iOS Safari 오디오 잠금 해제
+      speak("スタート！", "ja-JP");
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const car = cars[idx % cars.length];
+      const stage = document.getElementById("stage");
+      stage.className = "stage";
+      stage.textContent = car.icon;
+      document.getElementById("result-badge").innerHTML = "";
+
+      const others = cars.filter(c => c.id !== car.id).sort(() => Math.random() - 0.5).slice(0, 2);
+      const options = [car, ...others].sort(() => Math.random() - 0.5);
+
+      const box = document.getElementById("choices");
+      box.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.innerHTML = `${opt.ja}<div class="sub-lang">${opt.ko} · ${opt.en}</div>`;
+        btn.onclick = () => checkAnswer(opt, car);
+        box.appendChild(btn);
+      });
+    }
+
+    async function checkAnswer(selected, answer) {
+      if (locked) return;
+      if (selected.id !== answer.id) {
+        await speak("もういっかい！", "ja-JP");
+        return;
+      }
+      locked = true;
+      document.getElementById("stage").classList.add(answer.anim);
+      document.getElementById("result-badge").innerHTML =
+        `⭕ ${answer.ja}!<div class="sub-lang">${answer.ko} / ${answer.en}</div>`;
+
+      await speak(`せいかい！${answer.ja}`, "ja-JP");
+      await speak(answer.ko, "ko-KR");
+      await speak(answer.en, "en-US");
+
+      setTimeout(() => { idx++; renderQuestion(); }, 600);
+    }
+  </script>
+</body>
+</html>
